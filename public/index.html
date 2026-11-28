@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Cahya — Mini Guestbook (Cloudflare Workers)</title>
+    <meta
+      name="description"
+      content="Aplikasi Guestbook sederhana berbasis serverless menggunakan Cloudflare Workers dan GitHub auto-deploy."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Mynerve&family=Syne:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="/styles.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="inner topbar-row">
+        <a href="/" class="brand">cahya<span class="accent">.workers</span></a>
+        <span class="edge-pill" id="edge-status">Memeriksa edge node...</span>
+      </div>
+    </header>
+
+    <main>
+      <section class="band">
+        <div class="inner rails hero">
+          <span class="eyebrow">Hello, you found my serverless note wall.</span>
+          <h1 class="hero-title">
+            Tinggalkan pesan di <span class="accent">Guestbook</span>.
+          </h1>
+          <p class="hero-desc">
+            Aplikasi web sederhana yang berjalan di atas <strong>Cloudflare Workers</strong>.
+            Halaman statis dan endpoint API <code>/api/notes</code> diproses langsung oleh
+            serverless worker saat ada request masuk — tanpa mengelola server VM manual.
+          </p>
+        </div>
+      </section>
+
+      <section class="band">
+        <div class="inner rails guestbook-grid">
+          <div class="panel form-panel">
+            <h2>Tulis Pesan</h2>
+            <p class="muted">
+              Pesan akan dikirim ke Worker endpoint <code>POST /api/notes</code>, divalidasi, lalu disimpan.
+            </p>
+
+            <form id="note-form" class="note-form">
+              <label class="field">
+                <span>Nama / Panggilan</span>
+                <input
+                  type="text"
+                  id="author"
+                  name="author"
+                  placeholder="mis. Rendy"
+                  minlength="2"
+                  maxlength="40"
+                  required
+                />
+              </label>
+
+              <label class="field">
+                <span>Pesan</span>
+                <textarea
+                  id="message"
+                  name="message"
+                  rows="4"
+                  placeholder="Tulis salam atau catatan singkat..."
+                  minlength="3"
+                  maxlength="280"
+                  required
+                ></textarea>
+              </label>
+
+              <div class="form-footer">
+                <span class="char-count" id="char-count">0 / 280</span>
+                <button type="submit" class="submit-btn" id="submit-btn">Kirim Pesan</button>
+              </div>
+              <p class="feedback" id="form-feedback" role="status" aria-live="polite"></p>
+            </form>
+          </div>
+
+          <div class="panel feed-panel">
+            <div class="feed-header">
+              <h2>Pesan Masuk</h2>
+              <button type="button" class="refresh-btn" id="refresh-btn">Refresh</button>
+            </div>
+            <div id="notes-list" class="notes-list">
+              <p class="empty-msg">Memuat catatan...</p>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="inner rails footer">
+      <span>Irvan Cahya Nugraha (@Cahya815) · Serverless Demo on Cloudflare Workers</span>
+      <span class="mono" id="storage-mode">mode: checking...</span>
+    </footer>
+
+    <script src="/app.js"></script>
+  </body>
+</html>
