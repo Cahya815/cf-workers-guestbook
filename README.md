@@ -55,13 +55,10 @@ Setelah aktif, setiap kali kamu `git push` ke branch `main`, Cloudflare otomatis
 
 ---
 
-## (Opsional) Aktifkan Penyimpanan KV Permanen
+## Penyimpanan KV Permanen (`NOTES_KV`)
 
-Secara default saat pertama kali deploy, aplikasi tetap langsung jalan menggunakan fallback memory sementara di dalam isolate (`storage: isolate-memory`) supaya deploy awal dari GitHub tidak gagal karena ID binding yang belum ada.
+Binding `NOTES_KV` sudah langsung diaktifkan di `wrangler.jsonc` menggunakan fitur **Automatic Resource Provisioning** Wrangler v4:
+- Saat dijalankan di lokal (`npm run dev`), Wrangler otomatis membuat penyimpanan KV lokal di `.wrangler/state` sehingga footer menampilkan `storage: cloudflare-kv (permanen)`.
+- Saat di-deploy ke Cloudflare (baik lewat `npm run deploy` maupun auto-deploy GitHub **Workers Builds**), Cloudflare otomatis membuatkan KV Namespace dan mengaitkannya ke `NOTES_KV` (atau memakai binding `NOTES_KV` yang sudah ada di Worker).
 
-Jika ingin pesan tersimpan permanen lintas node edge:
-1. Di Dashboard Cloudflare → **Storage & Databases** → **KV** → **Create a namespace** (misal nama: `guestbook-notes`).
-2. Buka Worker kamu → **Settings** → **Bindings** → **Add** → **KV Namespace**:
-   - Variable name: `NOTES_KV`
-   - KV namespace: pilih `guestbook-notes`
-3. Deploy ulang (atau trigger re-deploy). Aplikasi otomatis beralih ke `storage: cloudflare-kv`.
+Jika di lingkungan CI tertentu auto-provisioning gagal (misalnya token tidak punya izin buat KV), buat KV Namespace secara manual di **Cloudflare Dashboard → Storage & Databases → KV → Create a namespace**, lalu tambahkan `"id": "<KV_NAMESPACE_ID>"` di dalam blok `kv_namespaces` pada `wrangler.jsonc`.

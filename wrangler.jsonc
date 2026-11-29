@@ -11,14 +11,12 @@
   },
   "observability": {
     "enabled": true
-  }
-  // Opsional: jika sudah membuat KV Namespace di Dashboard Cloudflare,
-  // kamu bisa bind langsung lewat Dashboard (Settings -> Bindings -> KV: NOTES_KV)
-  // atau uncomment bagian di bawah ini lalu isi id namespace kamu:
-  // "kv_namespaces": [
-  //   {
-  //     "binding": "NOTES_KV",
-  //     "id": "ISI_DENGAN_KV_NAMESPACE_ID"
-  //   }
-  // ]
+  },
+  // Binding KV otomatis dibuatkan oleh Wrangler v4 saat dev/deploy (automatic provisioning).
+  // Jika ingin pakai KV namespace tertentu secara manual, tambahkan field "id": "<KV_NAMESPACE_ID>".
+  "kv_namespaces": [
+    {
+      "binding": "NOTES_KV"
+    }
+  ]
 }

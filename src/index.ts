@@ -96,15 +96,16 @@ function isRateLimited(ip: string, now: number): boolean {
 }
 
 /** Reads guestbook notes from KV when bound, or falls back to isolate memory. */
-async function readNotes(env: Env): Promise<{ notes: GuestNote[]; persistence: string }> {
+async function readNotes(
+  env: Env
+): Promise<{ notes: GuestNote[]; persistence: 'cloudflare-kv' | 'isolate-memory' }> {
   if (!env.NOTES_KV) {
     return { notes: isolateFallbackNotes, persistence: 'isolate-memory' };
   }
 
   const stored = await env.NOTES_KV.get<GuestNote[]>(KV_KEY, 'json');
-  if (!stored) {
-    await env.NOTES_KV.put(KV_KEY, JSON.stringify(SEED_NOTES));
-    return { notes: SEED_NOTES, persistence: 'cloudflare-kv' };
+  if (!Array.isArray(stored)) {
+    return { notes: [...SEED_NOTES], persistence: 'cloudflare-kv' };
   }
 
   return { notes: stored, persistence: 'cloudflare-kv' };
@@ -116,6 +117,7 @@ async function appendNote(env: Env, note: GuestNote): Promise<GuestNote[]> {
   const updated = [note, ...notes].slice(0, MAX_NOTES);
 
   if (env.NOTES_KV) {
+    // Single KV write per POST avoids KV's 1-write/sec per-key limit on fresh namespaces.
     await env.NOTES_KV.put(KV_KEY, JSON.stringify(updated));
   } else {
     isolateFallbackNotes = updated;
@@ -189,11 +191,22 @@ async function handleApi(request: Request, env: Env, pathname: string): Promise<
         createdAt: new Date().toISOString(),
       };
 
-      const notes = await appendNote(env, newNote);
+      let notes: GuestNote[];
+      try {
+        notes = await appendNote(env, newNote);
+      } catch {
+        return jsonResponse(
+          { error: 'Penyimpanan KV sedang sibuk. Coba kirim ulang beberapa detik lagi.' },
+          503
+        );
+      }
+
       return jsonResponse(
         {
           note: newNote,
+          notes,
           total: notes.length,
+          edgeColo: edge.colo,
           persistence: env.NOTES_KV ? 'cloudflare-kv' : 'isolate-memory',
         },
         201

@@ -57,15 +57,36 @@ function renderNotes(notes) {
   }
 }
 
+function updateStatus(data) {
+  if (!data || typeof data !== 'object') return;
+  if (data.edgeColo) {
+    edgeStatusEl.textContent = `Worker Node: ${data.edgeColo}`;
+  }
+  const modeLabel =
+    data.persistence === 'cloudflare-kv'
+      ? 'cloudflare-kv (permanen)'
+      : data.persistence === 'isolate-memory'
+        ? 'isolate-memory (sementara)'
+        : data.persistence || 'unknown';
+  storageModeEl.textContent = `storage: ${modeLabel}`;
+}
+
+async function parseJsonSafe(res) {
+  try {
+    return await res.json();
+  } catch {
+    return {};
+  }
+}
+
 async function loadNotes() {
   try {
     const res = await fetch('/api/notes');
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (!res.ok) throw new Error(data.error || 'Gagal memuat pesan.');
 
     renderNotes(data.notes);
-    edgeStatusEl.textContent = `Worker Node: ${data.edgeColo || 'EDGE'}`;
-    storageModeEl.textContent = `storage: ${data.persistence || 'unknown'}`;
+    updateStatus(data);
   } catch (err) {
     edgeStatusEl.textContent = 'Worker offline';
     notesListEl.replaceChildren();
@@ -101,16 +122,25 @@ form.addEventListener('submit', async (event) => {
       }),
     });
 
-    const data = await res.json();
+    const data = await parseJsonSafe(res);
     if (!res.ok) {
       throw new Error(data.error || 'Gagal mengirim pesan.');
     }
 
     messageInput.value = '';
     charCountEl.textContent = '0 / 280';
-    feedbackEl.textContent = 'Pesan berhasil diproses oleh Worker!';
+    feedbackEl.textContent =
+      data.persistence === 'cloudflare-kv'
+        ? 'Pesan berhasil disimpan ke Cloudflare KV!'
+        : 'Pesan berhasil diproses oleh Worker!';
     feedbackEl.className = 'feedback ok';
-    await loadNotes();
+
+    if (Array.isArray(data.notes)) {
+      renderNotes(data.notes);
+      updateStatus(data);
+    } else {
+      await loadNotes();
+    }
   } catch (err) {
     feedbackEl.textContent = err.message;
     feedbackEl.className = 'feedback err';
